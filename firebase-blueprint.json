@@ -1,0 +1,342 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Customer Profile",
+      "description": "Authenticated customer profile and KYC-safe contact metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "dob": { "type": "string", "maxLength": 20 },
+        "gender": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "maxLength": 12 },
+        "employmentType": { "type": "string", "maxLength": 40 },
+        "monthlyIncome": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "deactivated"] },
+        "profileCompletion": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "status", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "Admin Member",
+      "description": "Authorized admin or operations staff account",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "staff"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "UserRole": {
+      "title": "User Role Assignment",
+      "description": "Server-enforced role record for customers and staff",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["customer", "staff", "admin", "super_admin"] },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "updatedAt"]
+    },
+    "LoanCategory": {
+      "title": "Loan Category",
+      "description": "Public loan category catalog entry",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 100 },
+        "shortDesc": { "type": "string", "maxLength": 300 },
+        "indicativeRateMin": { "type": "number" },
+        "indicativeRateMax": { "type": "number" },
+        "amountMin": { "type": "number" },
+        "amountMax": { "type": "number" },
+        "tenureMinMonths": { "type": "number" },
+        "tenureMaxMonths": { "type": "number" },
+        "processingFeeDesc": { "type": "string", "maxLength": 120 },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "indicativeRateMin", "indicativeRateMax", "isActive", "updatedAt"]
+    },
+    "Lender": {
+      "title": "Lender Partner",
+      "description": "Sample or partner lender metadata",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 40 },
+        "lenderType": { "type": "string", "maxLength": 60 },
+        "isSamplePartner": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "avgDisbursalDays": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "isSamplePartner", "isActive", "updatedAt"]
+    },
+    "LoanProduct": {
+      "title": "Loan Product Offer",
+      "description": "Loan offer belonging to a category and lender",
+      "type": "object",
+      "properties": {
+        "categorySlug": { "type": "string", "maxLength": 80 },
+        "lenderId": { "type": "string", "maxLength": 128 },
+        "lenderName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "interestRateMin": { "type": "number" },
+        "interestRateMax": { "type": "number" },
+        "processingFeePct": { "type": "number" },
+        "minAmount": { "type": "number" },
+        "maxAmount": { "type": "number" },
+        "minTenureMonths": { "type": "number" },
+        "maxTenureMonths": { "type": "number" },
+        "minIncome": { "type": "number" },
+        "minCreditScore": { "type": "number" },
+        "isSampleOffer": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categorySlug", "lenderId", "lenderName", "title", "interestRateMin", "isActive", "updatedAt"]
+    },
+    "LoanApplication": {
+      "title": "Loan Application",
+      "description": "Multi-step customer loan application record",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantName": { "type": "string", "maxLength": 120 },
+        "applicantEmail": { "type": "string", "maxLength": 160 },
+        "applicantMobile": { "type": "string", "maxLength": 20 },
+        "dob": { "type": "string", "maxLength": 20 },
+        "gender": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "maxLength": 12 },
+        "employmentType": { "type": "string", "maxLength": 40 },
+        "employerName": { "type": "string", "maxLength": 140 },
+        "employmentDurationMonths": { "type": "number" },
+        "monthlyIncome": { "type": "number" },
+        "otherIncome": { "type": "number" },
+        "existingEmis": { "type": "number" },
+        "loanType": { "type": "string", "maxLength": 80 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "requestedAmount": { "type": "number" },
+        "preferredTenureMonths": { "type": "number" },
+        "loanPurpose": { "type": "string", "maxLength": 300 },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Submitted", "Under Review", "Documents Required", "Approved", "Rejected", "Disbursed", "Cancelled"]
+        },
+        "adminComment": { "type": "string", "maxLength": 500 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "isDemoMode": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "userId", "applicantName", "loanType", "requestedAmount", "preferredTenureMonths", "status", "createdAt", "updatedAt"]
+    },
+    "ApplicationStatusHistory": {
+      "title": "Application Status History",
+      "description": "Audit trail of loan application status changes",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "fromStatus": { "type": "string", "maxLength": 40 },
+        "toStatus": { "type": "string", "maxLength": 40 },
+        "note": { "type": "string", "maxLength": 500 },
+        "changedByUid": { "type": "string", "maxLength": 128 },
+        "changedByRole": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "userId", "toStatus", "changedByUid", "createdAt"]
+    },
+    "ApplicationDocument": {
+      "title": "Application Document",
+      "description": "Demo document verification metadata scoped to applicant and admins",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "docType": { "type": "string", "maxLength": 80 },
+        "fileName": { "type": "string", "maxLength": 180 },
+        "fileSizeBytes": { "type": "number" },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "verificationStatus": { "type": "string", "enum": ["Pending", "Verified", "Reupload Required"] },
+        "reviewerNote": { "type": "string", "maxLength": 300 },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "userId", "docType", "fileName", "verificationStatus", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "EligibilityCheck": {
+      "title": "Eligibility Check",
+      "description": "Saved indicative eligibility calculation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "dob": { "type": "string", "maxLength": 20 },
+        "employmentType": { "type": "string", "maxLength": 40 },
+        "monthlyIncome": { "type": "number" },
+        "existingEmis": { "type": "number" },
+        "city": { "type": "string", "maxLength": 80 },
+        "loanType": { "type": "string", "maxLength": 80 },
+        "requestedAmount": { "type": "number" },
+        "preferredTenureMonths": { "type": "number" },
+        "eligibleAmount": { "type": "number" },
+        "estimatedEmi": { "type": "number" },
+        "indicativeRate": { "type": "number" },
+        "statusLabel": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "employmentType", "monthlyIncome", "loanType", "requestedAmount", "eligibleAmount", "estimatedEmi", "statusLabel", "createdAt"]
+    },
+    "EmiCalculation": {
+      "title": "EMI Calculation",
+      "description": "Saved user EMI calculation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "loanType": { "type": "string", "maxLength": 80 },
+        "principal": { "type": "number" },
+        "annualRate": { "type": "number" },
+        "tenureMonths": { "type": "number" },
+        "monthlyEmi": { "type": "number" },
+        "totalInterest": { "type": "number" },
+        "totalPayment": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "principal", "annualRate", "tenureMonths", "monthlyEmi", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped notification item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "maxLength": 40 },
+        "isRead": { "type": "boolean" },
+        "relatedAppId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "isRead", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "description": "Customer support enquiry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 60 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "adminReply": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "email", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "FinancialArticle": {
+      "title": "Financial Education Article",
+      "description": "CMS-managed financial education article",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 60 },
+        "excerpt": { "type": "string", "maxLength": 400 },
+        "content": { "type": "string", "maxLength": 8000 },
+        "readTimeMinutes": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "isPublished": { "type": "boolean" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "category", "excerpt", "content", "isPublished", "updatedAt"]
+    },
+    "CreditScoreRequest": {
+      "title": "Demo Credit Score Request",
+      "description": "Demo-mode simulated credit score check",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "demoScore": { "type": "number" },
+        "scoreBand": { "type": "string", "maxLength": 40 },
+        "isDemoEstimate": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "demoScore", "scoreBand", "isDemoEstimate", "createdAt"]
+    },
+    "AdminAuditLog": {
+      "title": "Admin Audit Log",
+      "description": "Immutable log of privileged admin actions",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "targetCollection", "targetId", "createdAt"]
+    },
+    "PlatformSetting": {
+      "title": "Platform Settings",
+      "description": "Configurable eligibility rules and marketplace settings",
+      "type": "object",
+      "properties": {
+        "maxFoirPct": { "type": "number" },
+        "minMonthlyIncome": { "type": "number" },
+        "demoModeEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["maxFoirPct", "minMonthlyIncome", "demoModeEnabled", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": { "schema": { "$ref": "#/entities/Profile" }, "description": "Customer profile PII" },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminMember" }, "description": "Authorized admin registry" },
+    "/user_roles/{uid}": { "schema": { "$ref": "#/entities/UserRole" }, "description": "RBAC role records" },
+    "/loan_categories/{categoryId}": { "schema": { "$ref": "#/entities/LoanCategory" }, "description": "Loan categories" },
+    "/lenders/{lenderId}": { "schema": { "$ref": "#/entities/Lender" }, "description": "Sample/partner lenders" },
+    "/loan_products/{productId}": { "schema": { "$ref": "#/entities/LoanProduct" }, "description": "Loan product offers" },
+    "/loan_applications/{appId}": { "schema": { "$ref": "#/entities/LoanApplication" }, "description": "Customer loan applications" },
+    "/loan_applications/{appId}/status_history/{historyId}": { "schema": { "$ref": "#/entities/ApplicationStatusHistory" }, "description": "Application status timeline" },
+    "/application_documents/{docId}": { "schema": { "$ref": "#/entities/ApplicationDocument" }, "description": "Demo verification documents" },
+    "/eligibility_checks/{checkId}": { "schema": { "$ref": "#/entities/EligibilityCheck" }, "description": "Saved eligibility estimates" },
+    "/emi_calculations/{calcId}": { "schema": { "$ref": "#/entities/EmiCalculation" }, "description": "Saved EMI calculations" },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User notifications" },
+    "/support_tickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Customer support tickets" },
+    "/financial_articles/{articleId}": { "schema": { "$ref": "#/entities/FinancialArticle" }, "description": "Financial education blog" },
+    "/credit_score_requests/{reqId}": { "schema": { "$ref": "#/entities/CreditScoreRequest" }, "description": "Demo credit score history" },
+    "/admin_audit_logs/{logId}": { "schema": { "$ref": "#/entities/AdminAuditLog" }, "description": "Immutable admin audit log" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSetting" }, "description": "Platform rules configuration" }
+  }
+}

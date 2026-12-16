@@ -1,0 +1,6 @@
+{
+  "name": "1BANK",
+  "description": "1BANK — Next-generation digital lending and financial marketplace. Banking Made Smarter. Borrowing Made Simpler.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
